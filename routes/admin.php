@@ -51,17 +51,19 @@ Route::middleware(['web', 'auth', 'admin', 'prevent_back_history'])->group(funct
             Route::patch('/{category}/status', [CategoryController::class, 'changeStatus'])->name('change-status');
         });
 
-        // User Routes - Monitoring & Management (NO create/store/destroy)
+        // User Routes - Monitoring & Management (DENGAN destroy untuk delete)
         Route::prefix('users')->name('users.')->group(function () {
             Route::get('/', [UserController::class, 'index'])->name('index');
+            Route::get('/create', [UserController::class, 'create'])->name('create'); // TAMBAH INI
+            Route::post('/', [UserController::class, 'store'])->name('store'); // TAMBAH INI
             Route::get('/export', [UserController::class, 'export'])->name('export');
             Route::get('/{user}', [UserController::class, 'show'])->name('show');
             Route::get('/{user}/activity', [UserController::class, 'getActivity'])->name('activity');
             Route::put('/{user}', [UserController::class, 'update'])->name('update');
             Route::post('/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
             Route::post('/{user}/reset-password', [UserController::class, 'resetPassword'])->name('reset-password');
+            Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
         });
-
         // Agenda Routes - Full CRUD
         Route::resource('agendas', AgendaController::class);
     });

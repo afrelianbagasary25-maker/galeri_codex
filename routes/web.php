@@ -12,6 +12,7 @@ use App\Http\Controllers\MediaActionController;
 use App\Http\Controllers\Guest\AgendaController;
 use App\Http\Controllers\Guest\ContactController;
 use App\Models\Media;
+use App\Models\Kategori;
 use App\Models\Album;
 
 // ----------------------
@@ -22,35 +23,45 @@ Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
 Route::get('/agenda/{agenda}', [AgendaController::class, 'show'])->name('agenda.show');
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact');
 Route::post('/kontak', [ContactController::class, 'send'])->name('contact.send');
+
 Route::get('/media/{media}', function (Media $media) {
     $media->loadCount('likes', 'comments');
     return view('guest.media_show', compact('media'));
 })->name('media.show');
+
 Route::get('/galeri', function (Request $request) {
     $q = $request->get('q');
-    $kategori = $request->get('album');
+    $kategoriId = $request->get('album');
 
+    // Ambil semua kategori aktif
+    $categories = Kategori::where('status', 1)
+        ->orderBy('nama')
+        ->pluck('nama', 'id');
+
+    // Query media
     $builder = Media::query()
         ->where('tipe', 'foto')
-        ->when($kategori, fn($qb) => $qb->where('kategori', $kategori))
+        ->when($kategoriId, fn($qb) => $qb->where('kategori_id', $kategoriId))
         ->withCount(['likes', 'comments']);
+
+    // Filter pencarian
     $builder->when($q, function ($qb) use ($q) {
         $qb->where('judul', 'like', "%$q%");
     });
 
     $media = $builder->latest()->paginate(12)->withQueryString();
-    $albumId = $kategori;
 
-    // Get all unique categories from media
-    $categories = Media::where('tipe', 'foto')
-        ->whereNotNull('kategori')
-        ->distinct()
-        ->pluck('kategori')
-        ->sort()
-        ->values();
-
-    return view('guest.gallery', compact('media', 'q', 'albumId', 'categories'));
+    return view('guest.gallery', [
+        'media' => $media,
+        'q' => $q,
+        'albumId' => $kategoriId,
+        'categories' => $categories,
+    ]);
 })->name('gallery');
+
+
+
+
 
 Route::get('/media/{media}/comments', [CommentController::class, 'index'])->name('media.comments.index');
 Route::get('/media/{media}/download', [MediaActionController::class, 'download'])->name('media.download');

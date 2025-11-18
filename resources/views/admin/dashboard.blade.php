@@ -127,7 +127,7 @@
                         @foreach($stats['recent_media'] ?? [] as $media)
                             <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/60 transition">
                                 <td class="px-3 py-2">
-                                    <img src="{{ asset('storage/' . ($media->path_or_url ?? '')) }}" alt="{{ $media->judul ?? 'Media' }}" class="w-12 h-12 rounded-md object-cover">
+                                    <img src="{{ ($media->path_or_url ?? '') }}" alt="{{ $media->judul ?? 'Media' }}" class="w-12 h-12 rounded-md object-cover">
                                 </td>
                                 <td class="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">
                                     {{ $media->judul ?? $media->title ?? 'Media' }}

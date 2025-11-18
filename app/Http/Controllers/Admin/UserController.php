@@ -30,7 +30,7 @@ class UserController extends Controller
         // Search by name or email
         if ($request->search) {
             $query->where('name', 'like', "%{$request->search}%")
-                  ->orWhere('email', 'like', "%{$request->search}%");
+                ->orWhere('email', 'like', "%{$request->search}%");
         }
 
         // Filter by role
@@ -68,7 +68,7 @@ class UserController extends Controller
     public function show(User $user)
     {
         $user->load(['media', 'comments', 'likes']);
-        
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -88,6 +88,62 @@ class UserController extends Controller
         ]);
     }
 
+    public function create()
+    {
+        return view('admin.users.create');
+    }
+
+    /**
+     * Store a newly created user
+     */
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email',
+        'role' => 'required|in:admin,guest',
+        'bio' => 'nullable|string|max:500',
+        'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        'password' => 'required|string|min:6', // password diisi sendiri
+    ]);
+
+    try {
+        // Hash password dari user
+        $hashedPassword = Hash::make($validated['password']);
+
+        $data = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'status' => true,
+            'bio' => $validated['bio'] ?? null,
+            'password' => $hashedPassword,
+        ];
+
+        // Upload foto
+        if ($request->hasFile('photo')) {
+            $uploadResult = $this->uploadToCloudinary($request->file('photo'));
+            $data['photo_path'] = $uploadResult['url'];
+        }
+
+        $user = User::create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengguna berhasil ditambahkan.',
+            'user' => $user,
+            'password_plain' => $validated['password'], // jika mau ditampilkan
+            'password_hash' => $hashedPassword,          // hasil hash
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Gagal menambahkan pengguna: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+
     /**
      * Upload file ke Cloudinary
      */
@@ -95,16 +151,16 @@ class UserController extends Controller
     {
         $fileName = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName());
         $filePath = $file->getRealPath();
-        
+
         // Generate signature
         $timestamp = time();
         $params_to_sign = [
             'timestamp' => $timestamp,
             'upload_preset' => $this->cloudinary_upload_preset,
         ];
-        
+
         $signature = $this->generateSignature($params_to_sign);
-        
+
         // Prepare POST data
         $postData = [
             'file' => new \CURLFile($filePath, $file->getClientMimeType(), $fileName),
@@ -113,7 +169,7 @@ class UserController extends Controller
             'api_key' => $this->cloudinary_api_key,
             'signature' => $signature,
         ];
-        
+
         // Upload ke Cloudinary
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $this->cloudinary_base_url . '/image/upload');
@@ -121,21 +177,21 @@ class UserController extends Controller
         curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        
+
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-        
+
         if ($httpCode !== 200) {
             throw new \Exception('Upload ke Cloudinary gagal: ' . $response);
         }
-        
+
         $result = json_decode($response, true);
-        
+
         if (!isset($result['secure_url'])) {
             throw new \Exception('URL secure tidak ditemukan dalam response Cloudinary');
         }
-        
+
         return [
             'url' => $result['secure_url'],
             'public_id' => $result['public_id'],
@@ -155,7 +211,7 @@ class UserController extends Controller
         }
         $string_to_sign = rtrim($string_to_sign, '&');
         $string_to_sign .= $this->cloudinary_api_secret;
-        
+
         return sha1($string_to_sign);
     }
 
@@ -170,34 +226,34 @@ class UserController extends Controller
         } else {
             return false;
         }
-        
+
         $timestamp = time();
         $params_to_sign = [
             'public_id' => $public_id,
             'timestamp' => $timestamp,
         ];
-        
+
         $signature = $this->generateSignature($params_to_sign);
-        
+
         $postData = [
             'public_id' => $public_id,
             'timestamp' => $timestamp,
             'api_key' => $this->cloudinary_api_key,
             'signature' => $signature,
         ];
-        
+
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $this->cloudinary_base_url . '/image/destroy');
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        
+
         $response = curl_exec($ch);
         curl_close($ch);
-        
+
         $result = json_decode($response, true);
-        
+
         return isset($result['result']) && $result['result'] === 'ok';
     }
 
@@ -241,10 +297,9 @@ class UserController extends Controller
                 // Upload foto baru ke Cloudinary
                 $uploadResult = $this->uploadToCloudinary($request->file('photo'));
                 $data['photo_path'] = $uploadResult['url'];
-
             } catch (\Exception $e) {
                 return response()->json([
-                    'success' => false, 
+                    'success' => false,
                     'message' => 'Gagal mengupload foto: ' . $e->getMessage()
                 ], 500);
             }
@@ -329,7 +384,7 @@ class UserController extends Controller
     public function export()
     {
         $users = User::all();
-        
+
         $csv = "Nama,Email,Role,Status,Terdaftar,Terakhir Login\n";
         foreach ($users as $user) {
             $lastLogin = $user->last_login_at ? $user->last_login_at->format('d M Y H:i') : 'Belum pernah';
@@ -355,9 +410,9 @@ class UserController extends Controller
                 if ($this->isCloudinaryUrl($user->photo_path)) {
                     $this->deleteFromCloudinary($user->photo_path);
                 }
-                
+
                 $user->update(['photo_path' => null]);
-                
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Foto profil berhasil dihapus'
@@ -368,11 +423,41 @@ class UserController extends Controller
                 'success' => false,
                 'message' => 'Tidak ada foto profil untuk dihapus'
             ], 404);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal menghapus foto: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function destroy(User $user)
+    {
+        // Prevent deleting currently logged in user
+        if ($user->id === auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak dapat menghapus akun sendiri'
+            ], 403);
+        }
+
+        try {
+            // Delete user photo from Cloudinary if exists
+            if ($user->photo_path && $this->isCloudinaryUrl($user->photo_path)) {
+                $this->deleteFromCloudinary($user->photo_path);
+            }
+
+            // Delete user data
+            $user->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Akun pengguna berhasil dihapus'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus pengguna: ' . $e->getMessage()
             ], 500);
         }
     }

@@ -30,11 +30,11 @@
                     <label class="block text-sm font-medium text-white mb-2">
                         <i class="fas fa-search mr-2"></i>Cari Foto
                     </label>
-                    <input 
-                        type="text" 
-                        name="q" 
-                        value="{{ $q ?? '' }}" 
-                        placeholder="Cari berdasarkan judul..." 
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ $q ?? '' }}"
+                        placeholder="Cari berdasarkan judul..."
                         class="w-full px-4 py-3 rounded-lg bg-white/90 hover:bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-all duration-200">
                 </div>
 
@@ -43,32 +43,38 @@
                     <label class="block text-sm font-medium text-white mb-2">
                         <i class="fas fa-folder mr-2"></i>Kategori
                     </label>
-                    <select 
-                        name="album" 
-                        class="w-full px-4 py-3 rounded-lg bg-white/90 hover:bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-all duration-200 appearance-none cursor-pointer"
+
+                    <select
+                        name="album"
+                        class="w-full px-4 py-3 rounded-lg bg-white/90 hover:bg-white text-gray-900
+               focus:outline-none focus:ring-2 focus:ring-teal-400 transition-all duration-200 
+               appearance-none cursor-pointer"
                         onchange="this.form.submit()">
+
                         <option value="">Semua Kategori</option>
-                        @if(isset($categories) && count($categories) > 0)
-                            @foreach($categories as $category)
-                                <option value="{{ $category }}" {{ $albumId == $category ? 'selected' : '' }}>
-                                    {{ $category }}
-                                </option>
-                            @endforeach
-                        @endif
+
+                        @foreach($categories as $id => $nama)
+                        <option value="{{ $id }}" {{ $albumId == $id ? 'selected' : '' }}>
+                            {{ $nama }}
+                        </option>
+                        @endforeach
+
+
                     </select>
                 </div>
 
+
                 <!-- Search Button -->
-                <button 
-                    type="submit" 
+                <button
+                    type="submit"
                     class="w-full sm:w-auto px-8 py-3 bg-teal-400 hover:bg-teal-500 text-gray-900 font-bold rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
                     <i class="fas fa-search mr-2"></i>Cari
                 </button>
 
                 <!-- Reset Button -->
                 @if($q ?? false)
-                <a 
-                    href="{{ route('gallery') }}" 
+                <a
+                    href="{{ route('gallery') }}"
                     class="w-full sm:w-auto px-8 py-3 bg-white/20 hover:bg-white/30 text-white font-bold rounded-lg transition-all duration-300 border border-white text-center">
                     <i class="fas fa-redo mr-2"></i>Reset
                 </a>
@@ -86,9 +92,9 @@
             <div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
                     @if($q ?? false)
-                        Hasil Pencarian: "{{ $q }}"
+                    Hasil Pencarian: "{{ $q }}"
                     @else
-                        Semua Foto
+                    Semua Foto
                     @endif
                 </h2>
                 <p class="text-gray-600 dark:text-gray-400 mt-2">
@@ -111,11 +117,11 @@
             <!-- Gallery Item -->
             <a href="{{ route('media.show', $item) }}" class="group relative overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 cursor-pointer bg-emerald-50 dark:bg-slate-800 animate-fade-in-up block"
                 style="animation-delay: {{ ($index % 12) * 50 }}ms">
-                
+
                 <!-- Image Container -->
                 <div class="relative w-full aspect-square overflow-hidden bg-gradient-to-br from-gray-200 to-gray-300 dark:from-slate-700 dark:to-slate-800">
-                    <img 
-                        src="{{ $item->path_or_url }}" 
+                    <img
+                        src="{{ $item->path_or_url }}"
                         alt="{{ $item->judul ?? 'Foto' }}"
                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         loading="lazy"
@@ -176,9 +182,9 @@
             <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Tidak ada foto ditemukan</h3>
             <p class="text-gray-600 dark:text-gray-400 text-center mb-8 max-w-md">
                 @if($q ?? false)
-                    Coba ubah kata kunci pencarian Anda atau jelajahi kategori lain
+                Coba ubah kata kunci pencarian Anda atau jelajahi kategori lain
                 @else
-                    Galeri masih kosong. Silakan kembali lagi nanti
+                Galeri masih kosong. Silakan kembali lagi nanti
                 @endif
             </p>
             <a href="{{ route('gallery') }}" class="inline-flex items-center px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
@@ -191,7 +197,7 @@
 </section>
 
 <!-- Lightbox Modal -->
-<div 
+<div
     x-data="{ showLightbox: false, selectedPhoto: {} }"
     x-show="showLightbox"
     x-cloak
@@ -204,8 +210,8 @@
     x-transition:leave="transition ease-in duration-200"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0">
-    
-    <div 
+
+    <div
         class="bg-emerald-50 dark:bg-slate-800 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0 scale-95"
@@ -213,54 +219,54 @@
         x-transition:leave="transition ease-in duration-200"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95">
-        
+
         <!-- Modal Header -->
         <div class="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 dark:border-slate-700">
             <h3 class="text-xl font-bold text-gray-900 dark:text-white" x-text="selectedPhoto.title"></h3>
-            <button 
-                @click="showLightbox = false" 
+            <button
+                @click="showLightbox = false"
                 class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                 aria-label="Tutup">
                 <i class="fas fa-times text-2xl"></i>
             </button>
         </div>
-        
+
         <!-- Modal Body -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
             <!-- Image -->
             <div class="flex-1 flex items-center justify-center bg-gray-100 dark:bg-slate-700 rounded-lg overflow-hidden min-h-[300px]">
-                <img :src="selectedPhoto.url" :alt="selectedPhoto.title" 
-                     class="max-h-[60vh] w-auto object-contain">
+                <img :src="selectedPhoto.url" :alt="selectedPhoto.title"
+                    class="max-h-[60vh] w-auto object-contain">
             </div>
-            
+
             <!-- Info -->
             <div class="lg:w-80 space-y-4">
                 <div>
                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Judul</span>
                     <p class="text-lg font-bold text-gray-900 dark:text-white mt-1 break-words" x-text="selectedPhoto.title"></p>
                 </div>
-                
+
                 <div>
                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Deskripsi</span>
                     <p class="text-gray-700 dark:text-gray-300 mt-1 break-words" x-text="selectedPhoto.description || 'Tidak ada deskripsi'"></p>
                 </div>
-                
+
                 <div>
                     <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tanggal Upload</span>
                     <p class="text-gray-900 dark:text-white font-semibold mt-1" x-text="selectedPhoto.date"></p>
                 </div>
             </div>
         </div>
-        
+
         <!-- Modal Footer -->
         <div class="flex items-center justify-end gap-3 p-4 sm:p-6 border-t border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-700/50">
-            <button 
-                @click="showLightbox = false" 
+            <button
+                @click="showLightbox = false"
                 class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-600 rounded-lg transition-colors font-medium">
                 Tutup
             </button>
-            <a :href="selectedPhoto.url" download 
-               class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium">
+            <a :href="selectedPhoto.url" download
+                class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors font-medium">
                 <i class="fas fa-download mr-2"></i>Download
             </a>
         </div>
@@ -271,13 +277,183 @@
 
 @push('scripts')
 <script>
-    // Alpine.js data for lightbox
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('gallery', () => ({
-            showLightbox: false,
-            selectedPhoto: {}
-        }));
-    });
+function userManager() {
+    return {
+        searchQuery: '',
+        roleFilter: 'all',
+        statusFilter: 'all',
+
+        resetFilters() {
+            this.searchQuery = '';
+            this.roleFilter = 'all';
+            this.statusFilter = 'all';
+        },
+
+        openDetailModal(userId) {
+            // Implement detail modal
+            fetch(`/admin/users/${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Tampilkan modal detail
+                        this.showUserDetail(data.data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat mengambil data pengguna');
+                });
+        },
+
+        showUserDetail(userData) {
+            // Buat modal detail dengan data user
+            const modalHtml = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white dark:bg-slate-800 rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Detail Pengguna</h3>
+                                <button @click="closeModal" class="text-gray-400 hover:text-gray-600">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-4">
+                                    ${userData.photo_path ? 
+                                        `<img src="${userData.photo_path}" alt="${userData.name}" class="w-16 h-16 rounded-full">` :
+                                        `<div class="w-16 h-16 rounded-full bg-teal-500 flex items-center justify-center text-white font-semibold text-xl">
+                                            ${userData.name.charAt(0)}
+                                        </div>`
+                                    }
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900 dark:text-white">${userData.name}</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">${userData.email}</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-gray-600 dark:text-gray-400">Role:</span>
+                                        <span class="ml-2 font-medium text-gray-900 dark:text-white">${userData.role}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-600 dark:text-gray-400">Status:</span>
+                                        <span class="ml-2 font-medium ${userData.status ? 'text-green-600' : 'text-red-600'}">
+                                            ${userData.status ? 'Aktif' : 'Nonaktif'}
+                                        </span>
+                                    </div>
+                                    <div class="col-span-2">
+                                        <span class="text-gray-600 dark:text-gray-400">Bergabung:</span>
+                                        <span class="ml-2 font-medium text-gray-900 dark:text-white">${userData.created_at}</span>
+                                    </div>
+                                    <div class="col-span-2">
+                                        <span class="text-gray-600 dark:text-gray-400">Terakhir Login:</span>
+                                        <span class="ml-2 font-medium text-gray-900 dark:text-white">${userData.last_login_at}</span>
+                                    </div>
+                                </div>
+                                ${userData.bio ? `
+                                    <div>
+                                        <span class="text-gray-600 dark:text-gray-400">Bio:</span>
+                                        <p class="mt-1 text-gray-900 dark:text-white">${userData.bio}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Tambahkan modal ke body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        },
+
+        closeModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                modal.remove();
+            }
+        },
+
+        openEditModal(userId) {
+            // Redirect ke halaman edit atau buka modal edit
+            window.location.href = `/admin/users/${userId}/edit`;
+        },
+
+        toggleUserStatus(userId, newStatus) {
+            if (confirm('Anda yakin ingin mengubah status pengguna ini?')) {
+                fetch(`/admin/users/${userId}/toggle-status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat mengubah status');
+                });
+            }
+        },
+
+        resetUserPassword(userId) {
+            if (confirm('Reset password pengguna ini? Email notifikasi akan dikirim.')) {
+                fetch(`/admin/users/${userId}/reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat reset password');
+                });
+            }
+        },
+
+        deleteUser(userId) {
+            if (confirm('Hapus pengguna ini? Tindakan ini tidak dapat dibatalkan.')) {
+                fetch(`/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat menghapus pengguna');
+                });
+            }
+        }
+    };
+}
 </script>
 @endpush
 
@@ -288,6 +464,7 @@
             opacity: 0;
             transform: translateY(30px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -295,12 +472,16 @@
     }
 
     @keyframes blob {
-        0%, 100% {
+
+        0%,
+        100% {
             transform: translate(0, 0) scale(1);
         }
+
         33% {
             transform: translate(30px, -50px) scale(1.1);
         }
+
         66% {
             transform: translate(-20px, 20px) scale(0.9);
         }
